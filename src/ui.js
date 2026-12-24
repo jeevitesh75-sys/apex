@@ -1,6 +1,7 @@
 import gsap from 'gsap';
 import { CONFIG } from './config.js';
 
+const inr = (n) => CONFIG.currency + Number(n).toLocaleString('en-IN');
 const $ = (s, r = document) => r.querySelector(s);
 const $$ = (s, r = document) => [...r.querySelectorAll(s)];
 
@@ -76,7 +77,7 @@ export function initUI(api) {
   // ── store + mock cart
   const items = $('#items');
   const hues = [['#f7d900', '#0e0f10'], ['#c8cfd9', '#3a4150'], ['#f4f4ef', '#a8aca4'], ['#ff6a1a', '#2a0818']];
-  items.innerHTML = CONFIG.store.map((p, i) => `<li><span class="sw" style="--c1:${hues[i % 4][0]};--c2:${hues[i % 4][1]}"></span><div><h5>${p.name}</h5><p>${p.note}<br/>$${p.price}</p></div><button class="add" data-add="${p.id}" data-sfx="click" aria-label="Add ${p.name}">+ ADD</button></li>`).join('');
+  items.innerHTML = CONFIG.store.map((p, i) => `<li><span class="sw" style="--c1:${hues[i % 4][0]};--c2:${hues[i % 4][1]}"></span><div><h5>${p.name}</h5><p>${p.note}<br/><b class="pr">${inr(p.price)}</b></p></div><button class="add" data-add="${p.id}" data-sfx="click" aria-label="Add ${p.name}">+ ADD</button></li>`).join('');
   let cart = {};
   try { cart = JSON.parse(localStorage.getItem('apex_cart') || '{}'); } catch { cart = {}; }
   const save = () => { try { localStorage.setItem('apex_cart', JSON.stringify(cart)); } catch {} };
@@ -85,7 +86,7 @@ export function initUI(api) {
     const n = ids.reduce((a, k) => a + cart[k], 0);
     const total = ids.reduce((a, k) => a + cart[k] * CONFIG.store.find((p) => p.id === k).price, 0);
     const cc = $('#cartCount'); cc.hidden = !n; cc.textContent = n;
-    $('#subtotal').textContent = '$' + total;
+    $('#subtotal').textContent = inr(total);
     $('#cartLines').innerHTML = ids.length ? ids.map((k) => { const p = CONFIG.store.find((x) => x.id === k); return `<div class="cl"><span>${p.name}</span><span class="q"><button data-dec="${k}" aria-label="Less">−</button>${cart[k]}<button data-inc="${k}" aria-label="More">+</button></span></div>`; }).join('') : '<p class="empty">Your bag is empty.</p>';
   }
   storeD.addEventListener('click', (e) => {

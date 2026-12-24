@@ -100,7 +100,7 @@ uniform vec4 uFrame;        // art frame in screen uv: x,y,w,h
 uniform vec2 uDyeTexel;
 uniform vec2 uHead;         // head centre in screen uv
 uniform float uAspect, uTime, uMixH, uPulseR, uThresh;
-uniform float uDrift, uChroma, uRefr, uGrain, uGhostOn, uGhostFromAlpha, uPulseK;
+uniform float uDrift, uChroma, uRefr, uGrain, uGhostOn, uGhostFromAlpha, uPulseK, uHeadCut;
 
 float hash(vec2 p){ p = fract(p*vec2(123.34,456.21)); p += dot(p,p+45.32); return fract(p.x*p.y); }
 float vnoise(vec2 p){
@@ -165,6 +165,9 @@ void main(){
 
   vec3 col = bg;
   col = col*(1.-P.a) + P.rgb;
+  // portrait with the head removed (neck/jacket only) — used under the revealed helmet so no hair pokes out
+  float body = smoothstep(uHeadCut+.035, uHeadCut-.01, fuv.y);
+  vec3 colNoHead = bg*(1.-P.a*body) + P.rgb*body;
 
   // ghost silhouette (bare head only)
   float gh;
@@ -182,7 +185,7 @@ void main(){
   col *= 1. - .07*outer;
 
   // reveal the helmet
-  vec3 withH = col*(1.-H.a) + H.rgb;
+  vec3 withH = colNoHead*(1.-H.a) + H.rgb;
   col = mix(col, withH, m);
 
   // glossy meniscus glint + micro shade

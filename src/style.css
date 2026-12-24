@@ -166,3 +166,7 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;background:var(--lime
   .specs{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{transition-duration:.01ms!important}}
+
+/* v2: match reference — clean hero chrome, rupee prices */
+#pulseBtn,#fps{display:none!important}
+.items .pr{font:500 13px var(--mono);color:var(--ink);letter-spacing:.02em}

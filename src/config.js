@@ -15,7 +15,7 @@ export const CONFIG = {
   // Both PNGs must be TRANSPARENT cut-outs on the SAME canvas size / head position,
   // so the helmet sits exactly over the face. Leave null to use the generated art.
   images: {
-    portrait: null, // e.g. import.meta.env.BASE_URL + 'assets/portrait.png'
+    portrait: import.meta.env.BASE_URL + 'assets/portrait.webp',
     helmet: null,   // e.g. import.meta.env.BASE_URL + 'assets/helmet.png'
   },
 
@@ -23,24 +23,17 @@ export const CONFIG = {
   art: { width: 1200, height: 1600, mobileScale: 0.8 },
 
   // Where the head sits inside the art (0–1, y from top) — used for the pulse origin
-  head: { x: 0.5, y: 0.4 },
+  head: { x: 0.5, y: 0.43 },
+
+  // fraction of art height (from top) below which the portrait (neck / jacket) stays visible
+  // under the revealed helmet — everything above is hidden so no hair pokes out
+  headCut: 0.60,
 
   liveries: [
-    {
-      id: 'volt', name: 'Acid Volt', tag: 'Gloss yellow / matte black',
-      shell: ['#f7d900', '#e8c600'], pattern: '#0f1011', patternMode: 'blobs',
-      visor: ['#1a2030', '#8fa6c6', '#eef4ff', '#5b6f8c', '#10151f'], stripe: null,
-    },
-    {
-      id: 'carbon', name: 'Carbon Mono', tag: 'Carbon weave / white stripe',
-      shell: ['#202225', '#121315'], pattern: '#3b3f45', patternMode: 'blobs',
-      visor: ['#0b0d10', '#4d535c', '#c9ced6', '#30343a', '#08090b'], stripe: '#f4f4ef',
-    },
-    {
-      id: 'ember', name: 'Sunset Ember', tag: 'Orange → magenta fade',
-      shell: ['#ff6a1a', '#d4145a'], pattern: '#2a0818', patternMode: 'blobs',
-      visor: ['#2a1608', '#d9a24a', '#fff2cf', '#a8691f', '#1a0d05'], stripe: null,
-    },
+    { id: 'volt', name: 'Acid Volt', tag: 'Gloss yellow / black graphic', image: 'assets/h1.webp', crop: [600, 730, 780] },
+    { id: 'carbon', name: 'Carbon Prism', tag: 'Carbon weave / rainbow visor', image: 'assets/h2.webp', crop: [600, 800, 880] },
+    { id: 'ember', name: 'Sunset Ember', tag: 'Orange / white / navy', image: 'assets/h3.webp', crop: [600, 765, 820] },
+    { id: 'crimson', name: 'Crimson Gold', tag: 'Red / white / gold visor', image: 'assets/h4.webp', crop: [600, 780, 840] },
   ],
 
   colours: {
@@ -75,10 +68,12 @@ export const CONFIG = {
     date: '2027-03-14T14:00:00Z',
   },
 
+  // prices in Indian rupees (₹)
+  currency: '₹',
   store: [
-    { id: 'cap', name: 'Team Cap', note: 'Washed cotton / embroidered', price: 45 },
-    { id: 'visor', name: 'Mirror Visor', note: 'Chrome / anti-fog', price: 120 },
-    { id: 'print', name: 'Signed Print', note: 'A2 giclée / numbered 04', price: 85 },
-    { id: 'jacket', name: 'Paddock Jacket', note: 'Technical shell / reflective', price: 180 },
+    { id: 'cap', name: 'Team Cap', note: 'Washed cotton / embroidered', price: 1499 },
+    { id: 'visor', name: 'Mirror Visor', note: 'Chrome / anti-fog', price: 3999 },
+    { id: 'print', name: 'Signed Print', note: 'A2 giclée / numbered 04', price: 2999 },
+    { id: 'jacket', name: 'Paddock Jacket', note: 'Technical shell / reflective', price: 7999 },
   ],
 };

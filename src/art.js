@@ -452,8 +452,14 @@ export function drawGhost(scale = 1) {
   return c;
 }
 
-export function drawThumb(helmetCanvas) {
+export function drawThumb(helmetCanvas, crop) {
   const s = helmetCanvas.width / CONFIG.art.width;
+  if (crop) {
+    const [cx, cy, cw] = crop, ch = cw * 420 / 360;
+    const t2 = document.createElement('canvas'); t2.width = 360; t2.height = 420;
+    t2.getContext('2d').drawImage(helmetCanvas, (cx - cw / 2) * s, (cy - ch / 2) * s, cw * s, ch * s, 0, 0, 360, 420);
+    return t2;
+  }
   const t = document.createElement('canvas');
   t.width = 360; t.height = 420;
   const g = t.getContext('2d');

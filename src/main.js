@@ -40,10 +40,23 @@ async function boot() {
   const art = {};
   art.portrait = drawPortrait(scale); setProg(0.25); await nextFrame();
   art.helmets = [];
-  for (let i = 0; i < CONFIG.liveries.length; i++) { art.helmets.push(drawHelmet(CONFIG.liveries[i], scale, i + 1)); setProg(0.25 + 0.15 * (i + 1)); await nextFrame(); }
+  for (let i = 0; i < CONFIG.liveries.length; i++) { { const L = CONFIG.liveries[i]; if (L.image) { const c = document.createElement('canvas'); c.width = Math.round(CONFIG.art.width * scale); c.height = Math.round(CONFIG.art.height * scale); art.helmets.push(c); } else art.helmets.push(drawHelmet(L, scale, i + 1)); } setProg(0.25 + 0.15 * (i + 1)); await nextFrame(); }
   art.ghost = drawGhost(scale);
+  // real helmet PNGs from config.liveries[].image replace the procedural ones
+  const loadImg0 = (url) => new Promise((res, rej) => { const i = new Image(); i.onload = () => res(i); i.onerror = rej; i.src = url; });
+  const base = import.meta.env.BASE_URL;
+  const thumbCrop = [];
+  for (let i = 0; i < CONFIG.liveries.length; i++) {
+    const L = CONFIG.liveries[i]; if (!L.image) continue;
+    try {
+      const im = await loadImg0(base + L.image);
+      const c = document.createElement('canvas'); c.width = art.helmets[i].width; c.height = art.helmets[i].height;
+      c.getContext('2d').drawImage(im, 0, 0, c.width, c.height); art.helmets[i] = c; thumbCrop[i] = L.crop;
+    } catch (e) { console.warn('helmet png failed', L.image, e); }
+  }
+  const realHelmets = thumbCrop.some(Boolean);
   setProg(0.75);
-  const thumbs = art.helmets.map(drawThumb);
+  const thumbs = art.helmets.map((c, i) => drawThumb(c, thumbCrop[i]));
 
   // optional real PNGs from config
   const loadImg = (url) => new Promise((res, rej) => { const i = new Image(); i.crossOrigin = 'anonymous'; i.onload = () => res(i); i.onerror = rej; i.src = url; });
@@ -86,6 +99,7 @@ async function boot() {
     cur: 0, A: builtin.helmets[0], B: builtin.helmets[0], mixH: 0, ghostFromAlpha: 0,
     heal: true, healScale: 1,
   };
+  if (realHelmets) S.ghostFromAlpha = 1;
   if (customPortrait) { S.portraitTex = makeTex(customPortrait); S.portraitCustom = true; S.aspect = customPortrait.width / customPortrait.height; }
   if (customHelmet) { S.customHelm = makeTex(customHelmet); S.helm.push(S.customHelm); S.A = S.B = S.customHelm; S.cur = S.helm.length - 1; S.ghostFromAlpha = 1; }
   setProg(1);
@@ -130,7 +144,7 @@ async function boot() {
     if (i >= CONFIG.liveries.length || i === S.cur) return;
     if (mixTween) { mixTween.kill(); S.A = S.B; S.mixH = 0; }
     const tgt = S.helm[i];
-    S.cur = i; S.B = tgt; S.ghostFromAlpha = 0;
+    S.cur = i; S.B = tgt; S.ghostFromAlpha = realHelmets ? 1 : 0;
     mixTween = gsap.to(S, { mixH: 1, duration: 0.85, ease: 'power2.inOut', onComplete: () => { S.A = tgt; S.mixH = 0; mixTween = null; } });
     api.markCard?.(i);
   };
@@ -166,7 +180,7 @@ async function boot() {
   api.resetAssets = () => {
     if (S.portraitCustom) { del(S.portraitTex); S.portraitTex = builtin.portrait; S.portraitCustom = false; S.aspect = art.portrait.width / art.portrait.height; layout(); }
     if (S.customHelm) { del(S.customHelm); S.helm.length = builtin.helmets.length; S.customHelm = null; }
-    S.cur = 0; S.A = S.B = S.helm[0]; S.mixH = 0; S.ghostFromAlpha = 0; api.markCard?.(0);
+    S.cur = 0; S.A = S.B = S.helm[0]; S.mixH = 0; S.ghostFromAlpha = realHelmets ? 1 : 0; api.markCard?.(0);
   };
 
   const ui = initUI(api);
@@ -299,7 +313,7 @@ async function boot() {
     gl.uniform1f(U.uMixH, S.mixH); gl.uniform1f(U.uPulseR, pulseR); gl.uniform1f(U.uThresh, CONFIG.fluid.threshold);
     gl.uniform1f(U.uDrift, reduce ? 0 : 1); gl.uniform1f(U.uChroma, reduce ? 0.4 : 1);
     gl.uniform1f(U.uRefr, reduce ? 0.6 : 1); gl.uniform1f(U.uGrain, 1);
-    gl.uniform1f(U.uGhostOn, 1); gl.uniform1f(U.uGhostFromAlpha, S.ghostFromAlpha);
+    gl.uniform1f(U.uHeadCut, 1 - CONFIG.headCut); gl.uniform1f(U.uGhostOn, 1); gl.uniform1f(U.uGhostFromAlpha, S.ghostFromAlpha);
     gl.drawArrays(gl.TRIANGLES, 0, 3);
     frames++;
   }
@@ -317,7 +331,7 @@ async function boot() {
   const intro = gsap.timeline({ delay: 0.6 });
   intro.to('#loader', { opacity: 0, duration: 0.55, ease: 'power2.inOut', onComplete: () => { $('#loader').style.display = 'none'; } }, 0.15)
     .to(wrap, { clipPath: `circle(150% at ${cx} ${cy})`, duration: 1.25, ease: 'power3.inOut' }, 0)
-    .add(() => { if (!state) api.pulse({ up: 0.45, hold: 0.05, down: 0.9, radius: 0.55 }); }, 0.5)
+    .add(() => { /* no intro pulse ring — reveal is cursor-driven only */ }, 0.5)
     .from('.brand span', { yPercent: 110, duration: 0.8, stagger: 0.08, ease: 'power4.out' }, 0.9)
     .from('.mono,.bar-r > *', { y: -16, opacity: 0, duration: 0.7, stagger: 0.08, ease: 'power3.out' }, 1.0)
     .from('.badge,.ctrl', { y: 22, opacity: 0, duration: 0.8, stagger: 0.1, ease: 'power3.out' }, 1.2)
