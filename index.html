@@ -1,0 +1,144 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <meta name="theme-color" content="#F8F8F5" />
+  <title>APEX 04 — Liquid Reveal</title>
+  <meta name="description" content="Move your cursor. A live GPU fluid simulation peels the portrait back to reveal the helmet underneath." />
+  <script type="module" src="/src/main.js"></script>
+</head>
+<body class="is-loading">
+
+  <!-- LOADER -->
+  <div id="loader" aria-hidden="true">
+    <div class="ld-mark"><span class="ld-w"><i>APEX</i></span><span class="ld-w"><i>04</i></span></div>
+    <svg class="ld-helmet" viewBox="300 270 600 800" fill="none" stroke="#0E0F10" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+      <path id="ld-shell" d="M600 290C790 290 882 430 882 610C882 770 850 900 792 985C742 1042 664 1056 600 1056C536 1056 458 1042 408 985C350 900 318 770 318 610C318 430 410 290 600 290Z" />
+      <path id="ld-visor" d="M368 566C440 536 520 524 600 524C680 524 760 536 832 566C846 626 840 694 804 736C744 772 672 782 600 782C528 782 456 772 396 736C360 694 354 626 368 566Z" />
+    </svg>
+    <div class="ld-bar"><span class="ld-num">000</span><div class="ld-track"><div class="ld-fill"></div></div><span class="ld-tag">STUDIO LOAD</span></div>
+  </div>
+
+  <!-- TOP BAR -->
+  <header class="bar">
+    <a class="brand" href="#hero" aria-label="APEX 04"><span data-brand="1">APEX</span><span data-brand="2">04</span></a>
+    <svg class="mono" viewBox="0 0 40 40" aria-hidden="true"><path d="M20 4 6 34h6l8-18 8 18h6z" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linejoin="miter"/><path d="M13 27h14" stroke="currentColor" stroke-width="2.4"/></svg>
+    <div class="bar-r">
+      <button class="pill store-pill" id="storeBtn" data-sfx="latch" aria-label="Open store">
+        <svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M5 8h14l-1 12H6L5 8Z" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"/><path d="M9 8V6a3 3 0 0 1 6 0v2" fill="none" stroke="currentColor" stroke-width="2"/></svg>
+        <span data-store-label>STORE</span><b id="cartCount" hidden>0</b>
+      </button>
+      <button class="sq" id="menuBtn" data-sfx="click" aria-label="Open menu" aria-expanded="false"><i></i><i></i></button>
+    </div>
+  </header>
+
+  <main>
+    <!-- HERO -->
+    <section id="hero">
+      <div class="gl-wrap" id="glWrap"><canvas id="gl"></canvas></div>
+      <div id="hit" aria-hidden="true"></div>
+
+      <a class="badge" href="#event" aria-label="Next event">
+        <span class="b-top">NEXT EVENT</span>
+        <svg class="b-track" viewBox="0 0 80 40" aria-hidden="true"><path d="M8 28C6 18 14 10 26 12c10 1 12 8 22 6s16-10 24-6-2 14-10 18-26 4-36 4S9 33 8 28Z" fill="none" stroke="currentColor" stroke-width="1.2"/></svg>
+        <span class="b-laurel">
+          <svg viewBox="0 0 60 60" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.1" stroke-linecap="round"><path d="M18 46C8 38 6 26 10 14"/><path d="M42 46c10-8 12-20 8-32"/><path d="M12 22c3 0 5 1 6 3M10 31c3 0 5 1 7 3M13 39c3 0 5 1 7 3M48 22c-3 0-5 1-6 3M50 31c-3 0-5 1-7 3M47 39c-3 0-5 1-7 3"/></g></svg>
+          <em data-badge="round">04</em>
+        </span>
+        <span class="b-line"></span>
+        <span class="b-sub" data-badge="name">MONTE VERDE</span>
+        <span class="b-sub dim" data-badge="place">COSTA VERDE</span>
+      </a>
+
+      <div class="ctrl">
+        <button id="sfxBtn" class="ic" data-sfx="click" aria-label="Toggle sound" aria-pressed="false"><svg viewBox="0 0 24 24" width="16" height="16"><path d="M4 9v6h4l5 4V5L8 9H4Z" fill="currentColor"/><path class="w" d="M16 8c1.5 1.2 1.5 6.8 0 8M18.5 5.5c3 2.6 3 10.4 0 13" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg><span>SFX</span></button>
+        <button id="pulseBtn" class="ic" data-sfx="click" aria-label="Pulse"><svg viewBox="0 0 24 24" width="16" height="16"><circle cx="12" cy="12" r="3" fill="currentColor"/><circle cx="12" cy="12" r="8" fill="none" stroke="currentColor" stroke-width="1.6"/></svg><span>PULSE</span></button>
+        <span id="fps" class="fps">— FPS</span>
+      </div>
+
+      <p id="hint" class="hint"><span class="hint-pc">Move to reveal</span><span class="hint-touch">Drag to reveal</span></p>
+      <button id="scrollPill" class="scroll-pill" data-sfx="click" aria-label="Scroll down">Scroll <b>↓</b></button>
+    </section>
+
+    <!-- LIVERY ARCHIVE -->
+    <section id="archive" class="sec">
+      <div class="sec-head"><span class="mono-s">01 / LIVERY ARCHIVE</span><h2>Pick what<br/>hides beneath.</h2><p class="sec-p">Choose the livery that waits under the surface of the hero. It swaps live, mid-swirl.</p></div>
+      <div class="cards" id="cards"></div>
+    </section>
+
+    <!-- EVENT / TELEMETRY -->
+    <section id="event" class="sec ev">
+      <div class="sec-head"><span class="mono-s">02 / NEXT EVENT</span><h2 data-ev="name">MONTE VERDE GP</h2></div>
+      <div class="ev-card">
+        <div class="ev-l">
+          <span class="mono-s" data-ev="round">ROUND 04</span>
+          <svg class="circuit" viewBox="0 0 320 200" aria-hidden="true">
+            <path id="circuitPath" d="M40 150C28 110 50 70 96 64c34-4 40 22 76 22s48-40 90-38 40 46 8 66-60 14-96 20-70 28-110 22c-14-2-22-2-24-6Z" fill="none" stroke="#0E0F10" stroke-width="1.6" stroke-linejoin="round"/>
+            <path d="M40 150C28 110 50 70 96 64c34-4 40 22 76 22s48-40 90-38 40 46 8 66-60 14-96 20-70 28-110 22c-14-2-22-2-24-6Z" fill="none" stroke="#A8ACA4" stroke-width="7" opacity=".28"/>
+            <circle id="circuitDot" r="5" fill="#D2FF00" stroke="#0E0F10" stroke-width="1.4"/>
+            <text x="44" y="172" font-family="IBM Plex Mono, monospace" font-size="8" fill="#0E0F10">S/F</text>
+          </svg>
+        </div>
+        <div class="ev-r">
+          <div class="count" id="count"><div><b data-c="d">00</b><span>DAYS</span></div><div><b data-c="h">00</b><span>HRS</span></div><div><b data-c="m">00</b><span>MIN</span></div><div><b data-c="s">00</b><span>SEC</span></div></div>
+          <dl class="specs">
+            <div><dt>Circuit</dt><dd data-ev="place">Costa Verde · 4.318 km</dd></div>
+            <div><dt>Laps</dt><dd>57</dd></div>
+            <div><dt>Turns</dt><dd>16</dd></div>
+            <div><dt>DRS zones</dt><dd>02</dd></div>
+            <div><dt>Lap record</dt><dd>1:21.804</dd></div>
+            <div><dt>Tyre</dt><dd>C2 / C3 / C4</dd></div>
+          </dl>
+        </div>
+      </div>
+    </section>
+
+    <footer class="foot"><span data-brand="1">APEX</span><span class="mono-s">LIQUID REVEAL · WEBGL2 FLUID SIM · MADE FOR PHONE + PC</span></footer>
+  </main>
+
+  <!-- STORE DRAWER -->
+  <div class="scrim" id="scrim"></div>
+  <aside class="drawer" id="storeDrawer" aria-hidden="true" aria-label="Store">
+    <div class="d-head"><h3>STORE</h3><button class="sq" data-close aria-label="Close store"><i></i><i></i></button></div>
+    <ul class="items" id="items"></ul>
+    <div class="d-foot">
+      <div class="cart-lines" id="cartLines"><p class="empty">Your bag is empty.</p></div>
+      <div class="sub"><span>Subtotal</span><b id="subtotal">$0</b></div>
+      <button class="pill big" id="checkout" data-sfx="latch">Demo checkout</button>
+      <p class="mono-s tiny">Mock cart — stored in localStorage only.</p>
+    </div>
+  </aside>
+
+  <!-- MENU OVERLAY -->
+  <div class="overlay" id="menuOverlay" aria-hidden="true">
+    <div class="ov-top"><span class="mono-s">MENU / CONTROLS</span><button class="sq inv" data-close aria-label="Close menu"><i></i><i></i></button></div>
+    <div class="ov-grid">
+      <nav class="ov-nav">
+        <a href="#hero" data-nav>Hero</a><a href="#archive" data-nav>Livery Archive</a><a href="#event" data-nav>Next Event</a><a href="#" data-open-store>Store</a>
+      </nav>
+      <div class="ov-ctl">
+        <div class="grp"><span class="mono-s">REVEAL MODE</span>
+          <div class="seg" id="modeSeg"><button data-mode="heal" class="on">Heal</button><button data-mode="sticky">Sticky Paint</button></div>
+          <button class="pill line" id="clearBtn" data-sfx="click">Reset / Clear</button>
+        </div>
+        <div class="grp"><span class="mono-s">FLUID VISCOSITY</span>
+          <div class="slider"><span>Crisp</span><input id="visc" type="range" min="0" max="100" value="45" /><span>Silky</span></div>
+        </div>
+        <div class="grp"><span class="mono-s">HEAL SPEED</span>
+          <div class="slider"><span>Linger</span><input id="healSpeed" type="range" min="0" max="100" value="45" /><span>Quick</span></div>
+        </div>
+        <div class="grp"><span class="mono-s">ASSET SWAPPER · DROP YOUR OWN PNGs</span>
+          <div class="drops">
+            <label class="drop" id="dropPortrait"><input type="file" accept="image/png,image/webp" hidden /><b>Portrait</b><span>transparent PNG</span></label>
+            <label class="drop" id="dropHelmet"><input type="file" accept="image/png,image/webp" hidden /><b>Helmet</b><span>aligned transparent PNG</span></label>
+          </div>
+          <button class="pill line" id="resetAssets" data-sfx="click">Restore built-in art</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <div id="cursor" aria-hidden="true"></div>
+</body>
+</html>
