@@ -183,6 +183,31 @@ async function boot() {
     S.cur = 0; S.A = S.B = S.helm[0]; S.mixH = 0; S.ghostFromAlpha = realHelmets ? 1 : 0; api.markCard?.(0);
   };
 
+
+  // ── scroll helmet: the chosen livery follows you down the page, spinning in 3D
+  {
+    const el = document.createElement('div'); el.id = 'scrollHelmet';
+    const im = document.createElement('img'); im.alt = ''; el.appendChild(im); document.body.appendChild(el);
+    const setImg = () => { const t = api.thumbs[Math.min(S.cur, api.thumbs.length - 1)]; im.src = t.toDataURL('image/png'); };
+    setImg();
+    const sl = api.setLivery; api.setLivery = (i) => { sl(i); setImg(); gsap.fromTo(im, { rotateY: -180, scale: 0.7 }, { rotateY: 0, scale: 1, duration: 0.9, ease: 'power3.out' }); };
+    let cur = { p: 0, y: 0 };
+    gsap.ticker.add(() => {
+      const vh = innerHeight, vw = innerWidth, max = Math.max(1, document.documentElement.scrollHeight - vh);
+      const sy = scrollY, t = sy / max;
+      const hero = Math.min(1, Math.max(0, (sy - vh * 0.35) / (vh * 0.5)));
+      const end = Math.min(1, Math.max(0, (max - sy) / (vh * 0.6)));
+      cur.p += (t - cur.p) * 0.08; cur.y += (sy - cur.y) * 0.12;
+      const small = vw < 720, w = small ? 90 : Math.min(190, vw * 0.14);
+      const x = vw * (0.5 + 0.38 * Math.sin(cur.p * Math.PI * 5)) - w / 2;
+      const y = vh * (0.55 + 0.12 * Math.cos(cur.p * Math.PI * 7)) - w * 0.58;
+      el.style.width = w + 'px';
+      el.style.opacity = (hero * end * (small ? 0.55 : 1)).toFixed(3);
+      el.style.transform = `translate3d(${x}px,${y}px,0) rotateZ(${Math.sin(cur.p * 18) * 9}deg)`;
+      im.style.transform = `rotateY(${cur.p * 1080}deg) scale(${1 + Math.sin(cur.p * 12) * 0.12})`;
+    });
+  }
+
   const ui = initUI(api);
   $('#sfxBtn').addEventListener('click', () => { sfx.unlock(); sfx.setMuted(!sfx.muted); $('#sfxBtn').setAttribute('aria-pressed', String(!sfx.muted)); });
   $('#pulseBtn').addEventListener('click', () => api.pulse());

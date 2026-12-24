@@ -170,3 +170,8 @@ input[type=range]::-moz-range-thumb{width:18px;height:18px;background:var(--lime
 /* v2: match reference — clean hero chrome, rupee prices */
 #pulseBtn,#fps{display:none!important}
 .items .pr{font:500 13px var(--mono);color:var(--ink);letter-spacing:.02em}
+
+/* scroll helmet */
+#scrollHelmet{position:fixed;left:0;top:0;z-index:30;pointer-events:none;perspective:700px;opacity:0;will-change:transform,opacity;filter:drop-shadow(0 18px 22px rgba(14,15,16,.28))}
+#scrollHelmet img{display:block;width:100%;height:auto;transform-style:preserve-3d;will-change:transform}
+body.locked #scrollHelmet{opacity:0!important}
